@@ -4,6 +4,7 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
+        "build:demo": "vite build --config demo/vite.config.js",
         "dev": "vite"
     },
     "devDependencies": {
