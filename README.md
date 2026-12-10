@@ -57,3 +57,33 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Deploying the application on Render
+
+The repository includes a Docker setup for deploying the Laravel application as a Render web service. The existing `vercel.json` deploys the separate static demo; use Render for the Laravel login, dashboards, and database-backed features.
+
+1. Create a PostgreSQL database with [Neon](https://neon.tech/) and copy its connection URL.
+2. Generate an application key locally with `php artisan key:generate --show`. Keep this key private.
+3. Push the repository to GitHub, then create a Render **Web Service** from the repository. Select **Docker**, use the repository root as the Docker context, and choose the **Free** instance for a demo.
+4. Add these environment variables in Render:
+
+   | Key | Value |
+   | --- | --- |
+   | `APP_ENV` | `production` |
+   | `APP_DEBUG` | `false` |
+   | `APP_KEY` | The key generated in step 2 |
+   | `DB_CONNECTION` | `pgsql` |
+   | `DB_URL` | The Neon PostgreSQL connection URL |
+   | `LOG_CHANNEL` | `stderr` |
+
+   Do not commit the local `.env` file or the generated application key. The container runs `php artisan migrate --force` when it starts and uses Render's external URL for the application and asset URLs.
+5. Set the Render health check path to `/up`, then deploy. The site root redirects to `/login`.
+6. To give an instructor access to the admin dashboard, register their account at `/register`, then run this in the Neon SQL editor, replacing the email:
+
+   ```sql
+   UPDATE users SET is_admin = TRUE WHERE email = 'instructor@example.com';
+   ```
+
+   Have them sign out and back in to open the admin dashboard.
+
+Render's free web service can sleep when idle and has an ephemeral filesystem. Use Neon for the persistent database; the free Render PostgreSQL database expires after 30 days. This setup is intended for demos and coursework, not production workloads.
