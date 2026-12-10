@@ -12,6 +12,34 @@ class ApiAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_a_user_can_register_and_the_account_is_saved_in_the_database(): void
+    {
+        $response = $this->postJson('/api/register', [
+            'name' => 'New Player',
+            'email' => 'new-player@example.com',
+            'password' => 'secure-password',
+            'password_confirmation' => 'secure-password',
+        ]);
+
+        $response->assertCreated()
+            ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email', 'is_admin']])
+            ->assertJsonPath('user.name', 'New Player')
+            ->assertJsonPath('user.email', 'new-player@example.com')
+            ->assertJsonPath('user.is_admin', false);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $response->json('user.id'),
+            'name' => 'New Player',
+            'email' => 'new-player@example.com',
+            'is_admin' => false,
+        ]);
+
+        $this->withToken($response->json('token'))
+            ->getJson('/api/user')
+            ->assertOk()
+            ->assertJsonPath('user.id', $response->json('user.id'));
+    }
+
     public function test_a_user_can_sign_in_and_use_the_api_token(): void
     {
         $user = User::factory()->create([

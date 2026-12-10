@@ -60,11 +60,11 @@ The Laravel framework is open-sourced software licensed under the [MIT license](
 
 ## Deploying the frontend on Vercel
 
-The standalone Vue SPA is in `frontend/`. It talks to the Laravel JSON API, so the Laravel backend and its database must be deployed separately (for example, on Render with PostgreSQL).
+The standalone Vue SPA is in `frontend/`. Sign-up creates a user in the Laravel API's database; Vercel only serves the frontend, so deploying the SPA alone will not enable registration. Deploy the Laravel backend with a persistent database separately (for example, on Render with PostgreSQL).
 
-1. Deploy the Laravel application and run its migrations. Set `APP_URL` to the backend URL and set `FRONTEND_URLS` to the exact Vercel production URL. For preview deployments, include their origins as a comma-separated list.
+1. Deploy the Laravel application and run its migrations. Set `APP_URL` to the backend URL and set `FRONTEND_URLS` to the exact Vercel production origin (for example, `https://your-app.vercel.app`, without a trailing slash). For preview deployments, include their origins as a comma-separated list.
 2. Push the repository to GitHub and import it in Vercel with the repository root as the project root and the framework preset set to **Other**. The checked-in `vercel.json` builds `frontend/` and publishes `frontend/dist`.
-3. In the Vercel project settings, add `VITE_API_BASE_URL` with the Laravel backend URL (for example, `https://your-api.example.com`). Redeploy after setting this variable.
+3. In the Vercel project settings, add `VITE_API_BASE_URL` with the Laravel backend origin (for example, `https://your-api.example.com`, without `/api`). Set it for the production and preview environments you use, then redeploy. For local development, copy `frontend/.env.example` to `frontend/.env` and set the backend origin if it differs from `http://localhost:8000`.
 4. The frontend uses Laravel Sanctum personal access tokens; tokens expire after 30 days. Keep HTTPS enabled on both deployments.
 
 For local development, start Laravel on `http://localhost:8000` and run `npm run dev:frontend` to serve the SPA. It defaults its API URL to `http://localhost:8000`. Use `npm run build:frontend` to verify the production frontend build.
