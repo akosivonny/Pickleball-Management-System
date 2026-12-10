@@ -86,9 +86,12 @@ The repository includes a Docker setup for deploying the Laravel API as a Render
    | `DB_CONNECTION` | `pgsql` |
    | `DB_URL` | The Neon PostgreSQL connection URL |
    | `LOG_CHANNEL` | `stderr` |
+   | `SESSION_DRIVER` | `file` |
+   | `CACHE_STORE` | `file` |
+   | `QUEUE_CONNECTION` | `sync` |
    | `FRONTEND_URLS` | The exact Vercel frontend URL (add preview origins as a comma-separated list) |
 
-   Do not commit the local `.env` file or the generated application key. The container runs `php artisan migrate --force` when it starts and uses Render's external URL for the application and asset URLs.
+   Set `APP_URL` to the Render service's public HTTPS URL after creating the service. Do not commit the local `.env` file or the generated application key. The included `Dockerfile` runs `php artisan migrate --force` when the service starts and configures Apache to use Render's assigned port.
 5. Set the Render health check path to `/up`, then deploy. Copy the Render URL into Vercel's `VITE_API_BASE_URL` setting and redeploy the frontend.
 6. To give an instructor access to the admin dashboard, register their account at `/register`, then run this in the Neon SQL editor, replacing the email:
 
