@@ -91,7 +91,7 @@ const isPastDate = (date) => date < minDate
 const bookingsForDate = (date) =>
     props.bookings.filter((booking) =>
         booking.booking_date?.substring(0, 10) === date &&
-        ['pending', 'approved'].includes(booking.status)
+        ['pending', 'approved', 'confirmed'].includes(booking.status)
     )
 
 const bookedCount = (date) => bookingsForDate(date).length

@@ -58,17 +58,20 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 
-## Deploying the frontend preview on Vercel
+## Deploying the frontend on Vercel
 
-The Vercel project builds a standalone, read-only Vue preview from `demo/`. It uses sample court data and does not provide real accounts, bookings, or database access.
+The standalone Vue SPA is in `frontend/`. It talks to the Laravel JSON API, so the Laravel backend and its database must be deployed separately (for example, on Render with PostgreSQL).
 
-1. Push the repository to GitHub and import it as a new project in Vercel.
-2. Set the project root to the repository root. The existing `vercel.json` runs `npm run build:demo` and publishes `demo/dist`; the framework preset can be **Other**.
-3. Deploy. Share the generated Vercel URL to let people view the preview.
+1. Deploy the Laravel application and run its migrations. Set `APP_URL` to the backend URL and set `FRONTEND_URLS` to the exact Vercel production URL. For preview deployments, include their origins as a comma-separated list.
+2. Push the repository to GitHub and import it in Vercel with the repository root as the project root and the framework preset set to **Other**. The checked-in `vercel.json` builds `frontend/` and publishes `frontend/dist`.
+3. In the Vercel project settings, add `VITE_API_BASE_URL` with the Laravel backend URL (for example, `https://your-api.example.com`). Redeploy after setting this variable.
+4. The frontend uses Laravel Sanctum personal access tokens; tokens expire after 30 days. Keep HTTPS enabled on both deployments.
+
+For local development, start Laravel on `http://localhost:8000` and run `npm run dev:frontend` to serve the SPA. It defaults its API URL to `http://localhost:8000`. Use `npm run build:frontend` to verify the production frontend build.
 
 ## Deploying the full application on Render
 
-The repository includes a Docker setup for deploying the Laravel application as a Render web service. The existing `vercel.json` deploys the separate static demo; use Render for the Laravel login, dashboards, and database-backed features.
+The repository includes a Docker setup for deploying the Laravel API as a Render web service. Vercel hosts the separate Vue frontend, while Render runs Laravel and connects to the database.
 
 1. Create a PostgreSQL database with [Neon](https://neon.tech/) and copy its connection URL.
 2. Generate an application key locally with `php artisan key:generate --show`. Keep this key private.
@@ -83,9 +86,10 @@ The repository includes a Docker setup for deploying the Laravel application as 
    | `DB_CONNECTION` | `pgsql` |
    | `DB_URL` | The Neon PostgreSQL connection URL |
    | `LOG_CHANNEL` | `stderr` |
+   | `FRONTEND_URLS` | The exact Vercel frontend URL (add preview origins as a comma-separated list) |
 
    Do not commit the local `.env` file or the generated application key. The container runs `php artisan migrate --force` when it starts and uses Render's external URL for the application and asset URLs.
-5. Set the Render health check path to `/up`, then deploy. The site root redirects to `/login`.
+5. Set the Render health check path to `/up`, then deploy. Copy the Render URL into Vercel's `VITE_API_BASE_URL` setting and redeploy the frontend.
 6. To give an instructor access to the admin dashboard, register their account at `/register`, then run this in the Neon SQL editor, replacing the email:
 
    ```sql

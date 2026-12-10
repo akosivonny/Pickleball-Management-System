@@ -32,7 +32,7 @@ class BookingController extends Controller
         return Inertia::render('Customer/BookingCreate', [
             'court' => $court,
             'bookings' => Booking::where('court_id', $court->id)
-        ->whereIn('status', ['pending', 'approved'])
+        ->whereIn('status', ['pending', 'approved', 'confirmed'])
         ->get(['booking_date', 'start_time', 'end_time', 'status']),
         ]);
     }
@@ -71,7 +71,7 @@ class BookingController extends Controller
         // Check for overlapping bookings on the same court and date.
         $overlapExists = Booking::where('court_id', $court->id)
             ->where('booking_date', $validated['booking_date'])
-            ->whereIn('status', ['pending', 'approved'])
+            ->whereIn('status', ['pending', 'approved', 'confirmed'])
             ->where('start_time', '<', $validated['end_time'])
             ->where('end_time', '>', $validated['start_time'])
             ->exists();

@@ -1,4 +1,10 @@
 {
-    "buildCommand": "npm run build:demo",
-    "outputDirectory": "demo/dist"
+    "buildCommand": "npm run build:frontend",
+    "outputDirectory": "frontend/dist",
+    "rewrites": [
+        {
+            "source": "/(.*)",
+            "destination": "/index.html"
+        }
+    ]
 }
