@@ -58,7 +58,15 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 
-## Deploying the application on Render
+## Deploying the frontend preview on Vercel
+
+The Vercel project builds a standalone, read-only Vue preview from `demo/`. It uses sample court data and does not provide real accounts, bookings, or database access.
+
+1. Push the repository to GitHub and import it as a new project in Vercel.
+2. Set the project root to the repository root. The existing `vercel.json` runs `npm run build:demo` and publishes `demo/dist`; the framework preset can be **Other**.
+3. Deploy. Share the generated Vercel URL to let people view the preview.
+
+## Deploying the full application on Render
 
 The repository includes a Docker setup for deploying the Laravel application as a Render web service. The existing `vercel.json` deploys the separate static demo; use Render for the Laravel login, dashboards, and database-backed features.
 
